@@ -53,6 +53,9 @@ Flags:
 -t, --threads N      probe concurrency (default: 40)
 --severity LIST      nuclei severities (default: low,medium,high,critical)
 --scan-timeout SEC   nuclei stage timeout (default: 1800)
+--rate-limit N      nuclei requests/second (default: 150)
+--ports SPEC        custom naabu port spec, e.g. 80,443,8000-8100
+                    (default: top-100 ports)
 --deep               include amass passive enumeration
 --no-ports           skip port sweep
 --no-urls            skip passive URL harvesting

@@ -191,10 +191,12 @@ class Recon:
     def port_scan(self):
         if self.opts.no_ports or not Tool("naabu").available:
             return
-        log("*", "port sweep (top ports)")
+        log("*", "port sweep" + (self.opts.ports or "top ports"))
         src = self.out / "subdomains.txt"
+        ports_flag = (["-p", self.opts.ports] if self.opts.ports
+                      else ["-top-ports", "100"])
         rc, out = run(
-            ["naabu", "-l", str(src), "-silent", "-top-ports", "100"],
+            ["naabu", "-l", str(src), "-silent"] + ports_flag,
             timeout=600,
         )
         port_map: dict[str, list[int]] = {}
@@ -238,7 +240,7 @@ class Recon:
         sev = self.opts.severity
         cmd = [
             "nuclei", "-l", str(live), "-silent", "-jsonl",
-            "-severity", sev, "-rate-limit", "150",
+            "-severity", sev, "-rate-limit", str(self.opts.rate_limit),
             "-o", str(self.out / "nuclei.jsonl"),
         ]
         rc, _ = run(cmd, timeout=self.opts.scan_timeout)
@@ -337,6 +339,10 @@ def parse_args(argv):
     p.add_argument("--severity", default="low,medium,high,critical",
                    help="nuclei severities")
     p.add_argument("--scan-timeout", type=int, default=1800)
+    p.add_argument("--rate-limit", type=int, default=150,
+                   help="nuclei requests per second (default: 150)")
+    p.add_argument("--ports", default=None,
+                   help="custom naabu port spec, e.g. 80,443,8000-8100 (default: top-100)")
     p.add_argument("--deep", action="store_true",
                    help="add amass passive enum")
     p.add_argument("--no-ports", action="store_true")
